@@ -1,0 +1,10 @@
+# Settings of 2.search_query_set.py. The paths, model and index type are in config.yaml.
+
+# What to search with: a single audio file (all its clips are used, with the overlap set in
+# config.yaml) or a CSV of clips with columns file, start_time, end_time (e.g. the
+# annotated_clips.csv made by utils/process_raven_annotations.py). Any other CSV columns
+# (e.g. class) are copied into the results. Each clip is searched separately.
+support_input_path: ../../data/moz-impala/support-set/annotated/annotated_clips.csv
+
+# Number of most similar query set clips to keep for each support clip
+n_results: 1000
