@@ -8,10 +8,10 @@
 # (e.g. class) are copied into the results. Each clip is searched separately.
 
 # A single clip of something I know is in the query set 
-support_input_path: "/Users/lviotti/Library/CloudStorage/Dropbox/Work/Kitzes/datasets/moz-impala/support-set/processed_test.wav"
+support_input_path: "path/to/your/support/clip.wav"
 
 # A CSV
-# support_input_path: ../../data/moz-impala/support-set/annotated/annotated_clips.csv
+# support_input_path: "path/to/your/support/annotated_clips.csv"
 
 # Name of this search: the results are written to <name>_search_results.csv (a folder
 # <name>_search_results for a CSV input). null = the name of the support file, without extension

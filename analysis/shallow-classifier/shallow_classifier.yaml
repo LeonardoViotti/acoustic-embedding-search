@@ -4,7 +4,7 @@
 # class. A clip with 0 in every class column is a negative example (there is no "negative"
 # class). One class column = a single-class classifier; several = a multi-class classifier
 # where each class is predicted independently. Make an example with utils/make_example_training_csv.py.
-training_csv_path: ../../data/moz-impala/support-set/annotated/example_training_clips.csv
+training_csv_path: "path/to/your/training/example_training_clips.csv"
 
 # Hidden layer sizes of the classifier. [] = no hidden layer (a linear classifier, as in the
 # OpenSoundscape tutorial); [100] = one hidden layer with 100 units.

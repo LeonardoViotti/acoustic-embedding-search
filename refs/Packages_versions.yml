@@ -220,4 +220,4 @@ dependencies:
       - wandb==0.13.11
       - widgetsnbextension==4.0.10
       - wrapt==1.16.0
-prefix: /home/sar541/miniconda3
+prefix: path/to/your/conda/environment

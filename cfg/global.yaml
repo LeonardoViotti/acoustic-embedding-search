@@ -4,13 +4,13 @@
 # Folder where the results of 2.search_query_set.py (<support input name>_search_results.csv)
 # and 3.shallow_classifier.py (shallow_classifier/ subfolder) are written.
 # null = the "Distances" subfolder of embeddings_dir (see below).
-outputs: "/Users/lviotti/Library/CloudStorage/Dropbox/Work/Kitzes/projects/moz"
+outputs: "path/to/your/outputs"
 
 # ---------------------------------------------------------------------------
 # Query set (the audio to be searched)
 
 # Folder with the query set, laid out as <query_set_dir>/<site>/<deployment>/Data/*.wav
-query_set_dir: "/Users/lviotti/Library/CloudStorage/Dropbox/Work/Kitzes/datasets/moz-impala/query-set"
+query_set_dir: "path/to/your/query/set"
 
 # ---------------------------------------------------------------------------
 # Embeddings
@@ -27,7 +27,7 @@ embeddings_dir: null
 # Folder with the annotated support set:
 #   <support_set_dir>/audio_file_tables/<class>/<name>.txt  (Raven selection tables)
 #   <support_set_dir>/audio_clips/<class>/<name>.wav        (audio files)
-support_set_dir: "/Users/lviotti/Library/CloudStorage/Dropbox/Work/Kitzes/datasets/moz-impala/support-set/annotated"
+support_set_dir: "path/to/your/support/set"
 
 # Subfolder names inside support_set_dir
 raven_tables_subdir: audio_file_tables
