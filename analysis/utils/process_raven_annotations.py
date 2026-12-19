@@ -5,7 +5,7 @@ Each row of the output is one clip (file, start_time, end_time, class) with the
 clip centered on the middle of the annotation and shifted to stay inside the
 audio file. The class is the species folder name of the Raven table.
 
-Input (paths and settings in config.yaml):
+Input (paths and settings in ../../cfg/global.yaml):
     <support_set_dir>/audio_file_tables/<class>/<name>.txt   Raven selection tables (tab separated,
         columns used: "Begin Time (s)", "End Time (s)", "Begin Path")
     <support_set_dir>/audio_clips/<class>/<name>.wav          audio files, matched to each
@@ -15,10 +15,10 @@ Output:
         (one row per clip; identical clips are kept once)
     <support_set_dir>/extracted_clips/<class>/<file>_<start ms>.wav    only with --create-clips
 
-    python analysis/moz/utils/process_raven_annotations.py
-    python analysis/moz/utils/process_raven_annotations.py --dry-run
-    python analysis/moz/utils/process_raven_annotations.py --create-clips
-    python analysis/moz/utils/process_raven_annotations.py --prefix impala --sample 10 -o /tmp/clips.csv
+    python analysis/utils/process_raven_annotations.py
+    python analysis/utils/process_raven_annotations.py --dry-run
+    python analysis/utils/process_raven_annotations.py --create-clips
+    python analysis/utils/process_raven_annotations.py --prefix impala --sample 10 -o /tmp/clips.csv
 """
 
 import os, glob, time, argparse
@@ -30,7 +30,7 @@ from helpers import load_config
 #----------------------------------------------------------------------
 # Settings
 
-CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.yaml")
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "cfg", "global.yaml")
 
 # Raven table columns used
 BEGIN_COL = "Begin Time (s)"
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     args = parse_args()
     config = load_config(CONFIG_PATH)
     input_dir = str(config["support_set_dir"])
-    clip_duration = config["support_clip_duration"]
+    clip_duration = config["clip_duration"]
 
     # Load annotations from all Raven tables
     tables_dir = os.path.join(input_dir, config["raven_tables_subdir"])

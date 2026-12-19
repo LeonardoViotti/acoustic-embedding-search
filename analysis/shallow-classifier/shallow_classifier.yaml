@@ -1,13 +1,10 @@
-# Settings of 3.shallow_classifier.py. The model and the embedding paths are in config.yaml.
+# Settings of shallow_classifier.py. The model and embedding paths are in cfg/global.yaml.
 
 # Training CSV with columns file (full path), start_time, end_time and one 0/1 column per
 # class. A clip with 0 in every class column is a negative example (there is no "negative"
 # class). One class column = a single-class classifier; several = a multi-class classifier
 # where each class is predicted independently. Make an example with utils/make_example_training_csv.py.
 training_csv_path: ../../data/moz-impala/support-set/annotated/example_training_clips.csv
-
-# Where the trained classifier and the class score CSVs are written
-classifier_output_dir: ../../data/moz-impala/output/Distances/shallow_classifier
 
 # Hidden layer sizes of the classifier. [] = no hidden layer (a linear classifier, as in the
 # OpenSoundscape tutorial); [100] = one hidden layer with 100 units.

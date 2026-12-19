@@ -4,25 +4,26 @@ Train a shallow classifier on embeddings of labelled clips, then score every que
 Follows https://opensoundscape.org/en/latest/tutorials/transfer_learning.html: the training clips
 are embedded with the embedding model, and an MLPClassifier is fit on the embeddings.
 
-Input (paths and settings in config.yaml and 3.shallow_classifier.yaml):
+Input (paths and settings in cfg/global.yaml and shallow_classifier.yaml):
     training_csv_path    columns: file (full path), start_time, end_time, then one 0/1 column per
                          class (all zeros = negative example)
-    <full_embeddings_dir>/<deployment>/*_embeddings.csv    query set embeddings from 0.embed.py
-Output, in <classifier_output_dir>:
+    <full_embeddings_dir>/<deployment>/*_embeddings.h5    query set embeddings from 0.embed_and_index.py
+Output, in <outputs>/shallow_classifier:
     classifier.pth        the trained classifier (opensoundscape MLPClassifier)
     <class>_scores.csv    for each class, the n_results highest scoring query set clips, ranked.
-                          Columns: file, start, end, score (classifier output, before the sigmoid)
+                          Columns: file, start_time, end_time, score (classifier output, before the sigmoid)
 
-    python analysis/moz/3.shallow_classifier.py
+    python analysis/shallow-classifier/shallow_classifier.py
 """
 
 import os
 from glob import glob
 
+import h5py
 import numpy as np
 import pandas as pd
 import torch
-from utils.helpers import load_config, load_model
+from utils.helpers import load_config, load_model, read_embedding_clips
 from opensoundscape.ml.shallow_classifier import MLPClassifier
 from sklearn.model_selection import train_test_split
 
@@ -30,8 +31,8 @@ from sklearn.model_selection import train_test_split
 #----------------------------------------------------------------------
 # Settings
 
-CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.yaml")
-CLASSIFIER_CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "3.shallow_classifier.yaml")
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "cfg", "global.yaml")
+CLASSIFIER_CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shallow_classifier.yaml")
 
 CLIP_COLUMNS = ["file", "start_time", "end_time"]
 
@@ -53,15 +54,16 @@ def read_training_labels(training_csv_path):
 
 
 def score_query_set(classifier, full_embeddings_dir):
-    """Classifier scores of every query set clip, as a table with columns file, start, end and one per class."""
+    """Classifier scores of every query set clip, as a table with columns file, start_time, end_time and one per class."""
     scores = []
-    for csv_path in sorted(glob(str(full_embeddings_dir / "*" / "*_embeddings.csv"))):
-        embeddings = pd.read_csv(csv_path)
-        embedding_values = torch.tensor(embeddings.iloc[:, 3:].values, dtype=torch.float32)
+    for h5_path in sorted(glob(str(full_embeddings_dir / "*" / "*_embeddings.h5"))):
+        with h5py.File(h5_path, "r") as h5:
+            clips = read_embedding_clips(h5)
+            embedding_values = torch.tensor(h5["embeddings"][:], dtype=torch.float32)
         clip_scores = pd.DataFrame(classifier(embedding_values).detach().numpy(), columns=classifier.classes)
-        clip_scores.insert(0, "end", embeddings["end_time"])
-        clip_scores.insert(0, "start", embeddings["start_time"])
-        clip_scores.insert(0, "file", embeddings["file"])
+        clip_scores.insert(0, "end_time", clips["end_time"])
+        clip_scores.insert(0, "start_time", clips["start_time"])
+        clip_scores.insert(0, "file", clips["file"])
         scores.append(clip_scores)
     return pd.concat(scores, ignore_index=True)
 
@@ -103,14 +105,14 @@ if __name__ == "__main__":
     )
     classifier.fit(train_embeddings, train_labels, validation_embeddings, validation_labels, steps=config["steps"])
 
-    output_dir = config["classifier_output_dir"]
+    output_dir = config["outputs"] / "shallow_classifier"
     output_dir.mkdir(parents=True, exist_ok=True)
     classifier.save(output_dir / "classifier.pth")
 
     scores = score_query_set(classifier, config["full_embeddings_dir"])
     print(f"Scored {len(scores)} query set clips")
     for class_name in classes:
-        class_scores = scores[["file", "start", "end", class_name]].rename(columns={class_name: "score"})
+        class_scores = scores[["file", "start_time", "end_time", class_name]].rename(columns={class_name: "score"})
         ranked = class_scores.sort_values("score", ascending=False).head(config["n_results"])
         ranked.to_csv(output_dir / f"{class_name}_scores.csv", index=False)
     print(f"Wrote classifier and scores to {output_dir}")

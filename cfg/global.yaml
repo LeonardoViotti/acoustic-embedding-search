@@ -1,25 +1,25 @@
 # Global config, read by every script in this folder.
 # Paths ending in "_dir" or "_path" are relative to this file (absolute paths also work).
 
+# Folder where the results of 2.search_query_set.py (<support input name>_search_results.csv)
+# and 3.shallow_classifier.py (shallow_classifier/ subfolder) are written.
+# null = the "Distances" subfolder of embeddings_dir (see below).
+outputs: "/Users/lviotti/Library/CloudStorage/Dropbox/Work/Kitzes/projects/moz"
+
 # ---------------------------------------------------------------------------
 # Query set (the audio to be searched)
 
 # Folder with the query set, laid out as <query_set_dir>/<site>/<deployment>/Data/*.wav
-query_set_dir: ../../data/moz-impala/query-set
+query_set_dir: "/Users/lviotti/Library/CloudStorage/Dropbox/Work/Kitzes/datasets/moz-impala/query-set"
 
 # ---------------------------------------------------------------------------
-# Outputs
-# Use a different set of folders for each embedding model: the embeddings of
-# different models cannot be mixed.
-
-# 0.embed.py writes one embeddings CSV per recording here (one subfolder per deployment)
-full_embeddings_dir: ../../data/moz-impala/output/Full_embeddings
-
-# 1.build_search_index.py writes one FAISS index and one lookup table per deployment here
-indexes_dir: ../../data/moz-impala/output/Indexes
-
-# 2.search_query_set.py and 3.shallow_classifier.py write their ranked CSVs here
-distances_dir: ../../data/moz-impala/output/Distances
+# Embeddings
+# Folder where the embeddings and the search indexes are written. null = the "embeddings"
+# subfolder of the query set (<query_set_dir>/embeddings). Use a different folder for each
+# embedding model: the embeddings of different models cannot be mixed. Inside it:
+#   Full_embeddings/   0.embed_and_index.py: one embeddings HDF5 file per recording (one subfolder per deployment)
+#   Indexes/           0.embed_and_index.py: one FAISS index and one lookup table per deployment
+embeddings_dir: null
 
 # ---------------------------------------------------------------------------
 # Support set (reference samples), used by utils/process_raven_annotations.py
@@ -27,7 +27,7 @@ distances_dir: ../../data/moz-impala/output/Distances
 # Folder with the annotated support set:
 #   <support_set_dir>/audio_file_tables/<class>/<name>.txt  (Raven selection tables)
 #   <support_set_dir>/audio_clips/<class>/<name>.wav        (audio files)
-support_set_dir: ../../data/moz-impala/support-set/annotated
+support_set_dir: "/Users/lviotti/Library/CloudStorage/Dropbox/Work/Kitzes/datasets/moz-impala/support-set/annotated"
 
 # Subfolder names inside support_set_dir
 raven_tables_subdir: audio_file_tables
@@ -39,10 +39,6 @@ annotated_clips_name: annotated_clips.csv
 # Subfolder of support_set_dir where --create-clips writes the audio clips
 extracted_clips_subdir: extracted_clips
 
-# Clip length (s) of the support clips. Set it to the clip length of the embedding model
-# (Perch2: 5, BirdNET v3: 3). 2.search_query_set.py warns if it does not match the model.
-support_clip_duration: 5.0
-
 # ---------------------------------------------------------------------------
 # Embedding model
 
@@ -50,8 +46,13 @@ support_clip_duration: 5.0
 # The clip length and sample rate are read from the model.
 model: Perch2
 
-# Overlap between consecutive clips, as a fraction of the clip length (0 = back-to-back
-# clips, as in the reference notebooks)
+# Duration (s) of every clip in the project (query set and support set clips). Set it to the
+# clip length of the embedding model (Perch2: 5, BirdNET v3: 3). 2.search_query_set.py stops
+# if a single support audio file has a different length, and warns if the clips of a CSV
+# do not match the model.
+clip_duration: 5.0
+
+# Overlap between consecutive clips, as a fraction of the clip length
 overlap_fraction: 0.0
 
 # Batch size and number of dataloader workers used when embedding
@@ -59,13 +60,13 @@ embed_batch_size: 5
 embed_num_workers: 2
 
 # ---------------------------------------------------------------------------
-# 0.embed.py
+# 0.embed_and_index.py
 
 # Embed only the first N recordings of the query set (null = all). Useful for debugging.
 subset_size: null
 
 # ---------------------------------------------------------------------------
-# 1.build_search_index.py and 2.search_query_set.py
+# 0.embed_and_index.py and 2.search_query_set.py
 
 # Exact FAISS index type, also used to rank the search results:
 #   Inner     = inner product (higher score = more similar)

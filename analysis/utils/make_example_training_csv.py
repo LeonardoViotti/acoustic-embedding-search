@@ -3,34 +3,35 @@ Make a small example training CSV for 3.shallow_classifier.py, only to test that
 
 Positives: the first n_positives rows of the clips CSV made by utils/process_raven_annotations.py,
 with one 0/1 column per class. Negatives: n_negatives random clips of the query set (read from the
-embeddings CSVs made by 0.embed.py), labelled 0 in every class. Query set clips are only assumed to
+embeddings HDF5 files made by 0.embed_and_index.py), labelled 0 in every class. Query set clips are only assumed to
 be negatives; they are not checked.
 
-Input (paths in ../config.yaml):
+Input (paths in ../../cfg/global.yaml):
     --clips-csv    columns: file, start_time, end_time, class
         (default: <support_set_dir>/annotated_clips.csv)
-    <full_embeddings_dir>/<deployment>/*_embeddings.csv    only the file, start_time, end_time columns are read
+    <full_embeddings_dir>/<deployment>/*_embeddings.h5    only file, start_time, end_time are read
 Output:
     --out    columns: file, start_time, end_time, then one 0/1 column per class
         (default: <support_set_dir>/example_training_clips.csv)
 
-    python analysis/moz/utils/make_example_training_csv.py
-    python analysis/moz/utils/make_example_training_csv.py --n-positives 5 --n-negatives 5
+    python analysis/utils/make_example_training_csv.py
+    python analysis/utils/make_example_training_csv.py --n-positives 5 --n-negatives 5
 """
 
 import argparse
 import os
 from glob import glob
 
+import h5py
 import pandas as pd
 
-from helpers import load_config
+from helpers import load_config, read_embedding_clips
 
 
 #----------------------------------------------------------------------
 # Settings
 
-CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.yaml")
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "cfg", "global.yaml")
 
 CLIP_COLUMNS = ["file", "start_time", "end_time"]
 
@@ -62,8 +63,12 @@ if __name__ == "__main__":
     positives = pd.concat([positives[CLIP_COLUMNS], positive_labels], axis=1)
 
     # Negatives: random query set clips with 0 in every class
-    embedding_csv_paths = sorted(glob(str(config["full_embeddings_dir"] / "*" / "*_embeddings.csv")))
-    query_clips = pd.concat([pd.read_csv(path, usecols=CLIP_COLUMNS) for path in embedding_csv_paths], ignore_index=True)
+    embedding_h5_paths = sorted(glob(str(config["full_embeddings_dir"] / "*" / "*_embeddings.h5")))
+    clip_tables = []
+    for path in embedding_h5_paths:
+        with h5py.File(path, "r") as h5:
+            clip_tables.append(read_embedding_clips(h5))
+    query_clips = pd.concat(clip_tables, ignore_index=True)
     negatives = query_clips.sample(n=args.n_negatives, random_state=0)
     for class_name in positive_labels.columns:
         negatives[class_name] = 0

@@ -15,7 +15,7 @@ Draft scripts to run embedding similarity search based on reference samples (the
 
 Also create:
 
-- **Config files (YAML):** `config.yaml` (global), `2.search_query_set.yaml` and `3.shallow_classifier.yaml`. See "Config files".
+- **Config files (YAML):** `cfg/global.yaml` (global), `cfg/search.yaml`, and `analysis/shallow-classifier/shallow_classifier.yaml`. See "Config files".
 - **`README.md`:** see "README".
 
 This is a prototype. Keep every script as simple as the task allows.
@@ -32,7 +32,7 @@ In FAISS, the vector you search *with* is called the "query". In these scripts, 
 
 ## Folders
 
-The query set and output paths go in the global `config.yaml`. The support set paths go in `2.search_query_set.yaml`.
+The query set and output paths go in the global `cfg/global.yaml`. The support set paths go in `cfg/search.yaml`.
 
 - Support set recordings: `[PLACEHOLDER: path]`
 - Support set Raven selection tables: `[PLACEHOLDER: path]`
@@ -59,11 +59,11 @@ The query set and output paths go in the global `config.yaml`. The support set p
 
 Read the YAML files with `yaml.safe_load` (PyYAML). Add a short comment above each setting in the YAML files explaining what it does.
 
-- **`config.yaml` (global):** project file paths. It is read by `0.embed.py` and `1.build_search_index.py`. It contains:
+- **`cfg/global.yaml` (global):** project file paths. It is read by `0.embed.py` and `1.build_search_index.py`. It contains:
   - The query set folder.
   - The output folders: `Full_embeddings`, `Indexes`, `Distances`.
-- **`2.search_query_set.yaml`:** settings for `2.search_query_set.py`, including the support set paths.
-- **`3.shallow_classifier.yaml`:** settings for `3.shallow_classifier.py`, including the input CSV path.
+- **`cfg/search.yaml`:** settings for `2.search_query_set.py`, including the support set paths.
+- **`analysis/shallow-classifier/shallow_classifier.yaml`:** settings for `shallow_classifier.py`, including the input CSV path.
 - **Settings for `0.embed.py` and `1.build_search_index.py`** (model, clip overlap, subset size, index type): `[PLACEHOLDER: put them in the global config, or in their own config files]`
 - **Shared paths and settings:** `2.search_query_set.py` and `3.shallow_classifier.py` need paths that are in the global config (`Full_embeddings`, `Indexes`, `Distances`). `2.search_query_set.py` also needs the index type used in `1.build_search_index.py`. `[PLACEHOLDER: these scripts also read the global config, or repeat these values in their own config files]`
 
@@ -77,7 +77,7 @@ Create a very simple `README.md`, with a sentence or two per step explaining the
 
 Turn the query set into clips and embed them with the embedding model (default: Perch 2).
 
-- **Input:** the query set recordings (`.wav`) and `config.yaml`.
+- **Input:** the query set recordings (`.wav`) and `cfg/global.yaml`.
 - **Output:** one embeddings CSV per recording in `Full_embeddings` (columns: `file`, `start_time`, `end_time`, then one column per embedding dimension), and `failed_files.txt`.
 
 - **Saving:** follow the example. Write one embeddings CSV per recording, named `<recording name>_embeddings.csv`, inside a subfolder per SD card, in `Full_embeddings`. Each row is one clip, with `file`, `start_time` and `end_time` columns followed by the embedding values, stored as `float16`.
@@ -90,7 +90,7 @@ Turn the query set into clips and embed them with the embedding model (default: 
 
 For each SD card folder in `Full_embeddings`, load all the embeddings CSVs into one FAISS index file. Then write a lookup table that links each row of the index to the clip it came from.
 
-- **Input:** the embeddings CSVs in `Full_embeddings` and `config.yaml`.
+- **Input:** the embeddings CSVs in `Full_embeddings` and `cfg/global.yaml`.
 - **Output:** per SD card, one `.index` file and one lookup table CSV (columns: `row_in_index`, `file`, `start`, `end`) in `Indexes`.
 
 - **Index type:** set in the config, as the example sets it in a variable:
@@ -110,7 +110,7 @@ For each SD card folder in `Full_embeddings`, load all the embeddings CSVs into 
 
 Embed the support set and search the query set with one support sample at a time.
 
-- **Input:** the support set recordings and Raven selection tables, the `.index` files and lookup table CSVs in `Indexes`, and `2.search_query_set.yaml`.
+- **Input:** the support set recordings and Raven selection tables, the `.index` files and lookup table CSVs in `Indexes`, and `cfg/search.yaml`.
 - **Output:** one ranked CSV per support sample in `Distances` (columns: `file`, `start`, `end`, `score`).
 
 1. **Read selections:** read the Raven selection tables, e.g. with `opensoundscape.annotations.BoxedAnnotations.from_raven_files`.
@@ -134,7 +134,7 @@ Embed the support set and search the query set with one support sample at a time
 
 Train a shallow classifier on query set embeddings, using labels from an input CSV. How the CSV is created is out of scope for now.
 
-- **Input:** the labels CSV, the embeddings CSVs in `Full_embeddings`, and `3.shallow_classifier.yaml`.
+- **Input:** the labels CSV, the embeddings CSVs in `Full_embeddings`, and `analysis/shallow-classifier/shallow_classifier.yaml`.
 - **Output:** `[PLACEHOLDER: see "Output" below]`
 
 - **Reference:** use https://opensoundscape.org/en/latest/tutorials/transfer_learning.html. Use the `MLPClassifier` and `fit` functions from `opensoundscape.ml.shallow_classifier`.
